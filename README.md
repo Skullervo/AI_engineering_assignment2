@@ -6,7 +6,7 @@ from the outside, through its API, in two ways:
 1. Outputs: answers to a test set scored with Ragas, using a GPT OSS 120B  model as the judge.
 2. System: coverage of the document collection, error handling and latency.
 
-## Setup (WSL / Linux)
+## Setup
 
 ```bash
 python3 -m venv .venv-wsl
