@@ -1,9 +1,9 @@
 # Assignment 2: Evaluating the LiteratureExplorer RAG endpoint
 
-LiteratureExplorer is a RAG system over scientific articles on AI Engineering. This assignment evaluates it
+LiteratureExplorer is a RAG system over scientific articles on AI Engineering. Assignment evaluates it
 from the outside, through its API, in two ways:
 
-1. Outputs: answers to a test set scored with Ragas, using a Lehmus model as the judge.
+1. Outputs: answers to a test set scored with Ragas, using a GPT OSS 120B  model as the judge.
 2. System: coverage of the document collection, error handling and latency.
 
 ## Setup (WSL / Linux)
@@ -18,8 +18,8 @@ pip install requests python-dotenv pandas pypdf openai ragas==0.4.4
 Copy `.env.example` to `.env` and fill in the values (`.env` is never committed).
 
 ## Data
-Course data: `documents.csv` (the document list) is included. 
-Download `papers.zip` separately (not committed) and run `unzip papers.zip`.
+Article list: `documents.csv`. 
+Articles (not included): `papers.zip` -> 183 articles (three duplicate articles).
 
 ## Endpoint rules and how the code follows them
 
