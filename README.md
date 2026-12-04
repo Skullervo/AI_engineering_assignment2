@@ -71,9 +71,15 @@ Rerunning step 4 or 5 only prints the results again; it does not call the endpoi
 - Judge: GPT OSS 120B on Lehmus.
 - Embeddings: the Lehmus embedding model.
 
-## Raw data
-- Raw data can be found from raw/, and it includes
-    - `raw/responses.jsonl`: every endpoint response
-    - `system_tests.jsonl`: error-handling test responses
-    - `ragas_input.jsonl` / `responses.csv`: answers and retrieved chunks per test question
-    - `ragas_scores_large.jsonl`: Ragas score per question and metric
+## Raw data and results
+All files are in the repository root.
+
+Raw endpoint data:
+- `raw_responses.jsonl`: every endpoint response as received (final run, 228 requests: test questions, coverage test and `explore.py`)
+- `system_tests.jsonl`: responses to the error-handling tests
+
+Processed from the raw data:
+- `ragas_input.jsonl`: the 40 test questions with the endpoint answer, retrieved chunks, reference answer and expected paper (input for Ragas)
+- `responses.csv`: the same without chunk texts, for easy reading
+- `ragas_scores_large.jsonl`: one Ragas score per question and metric
+- `ragas_scores.csv`: the same scores as a table, one row per question
