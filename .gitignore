@@ -1,15 +1,10 @@
 .env
 .venv-wsl/
-ohjeita.md
 __pycache__/
-papers.zip
 papers/
 texts/
-papers_selected/
 results/
 old/
 v1/
 v2_old/
-ohjeet.md
-README_.md
-ragas_log.txt
+raw/

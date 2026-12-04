@@ -8,7 +8,7 @@ load_dotenv()                                   # API URL and key from .env
 URL = os.environ["RAG_BASE_URL"]
 HEADERS = {"Authorization": "Bearer " + os.environ["RAG_API_KEY"]}
 
-RAW_FILE = "raw/responses.jsonl"                # every response is logged here
+RAW_FILE = "responses.jsonl"                # every response is logged here
 os.makedirs("raw", exist_ok=True)
 
 # 2. Cache: reuse earlier successful responses to save the request budget
