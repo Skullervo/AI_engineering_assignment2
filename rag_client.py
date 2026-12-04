@@ -3,6 +3,7 @@ import os, json, time
 import requests
 from dotenv import load_dotenv
 
+# 1. Settings
 load_dotenv()                                   # API URL and key from .env
 URL = os.environ["RAG_BASE_URL"]
 HEADERS = {"Authorization": "Bearer " + os.environ["RAG_API_KEY"]}
@@ -10,7 +11,7 @@ HEADERS = {"Authorization": "Bearer " + os.environ["RAG_API_KEY"]}
 RAW_FILE = "raw/responses.jsonl"                # every response is logged here
 os.makedirs("raw", exist_ok=True)
 
-# Cache: reuse earlier successful responses to save the request budget
+# 2. Cache: reuse earlier successful responses to save the request budget
 cache = {}
 if os.path.exists(RAW_FILE):
     for line in open(RAW_FILE, encoding="utf-8"):
@@ -19,6 +20,7 @@ if os.path.exists(RAW_FILE):
             cache[rec["route"] + rec["query"]] = rec
 
 
+# 3. Send one request (cache, retry, log)
 def send(route, query, body):
     if route + query in cache:                  # already asked -> no new request
         return cache[route + query]
@@ -45,6 +47,7 @@ def send(route, query, body):
     return rec
 
 
+# 4. The two endpoint routes
 def get_context(query):                         # retrieval only
     return send("/v1/context", query, {"query": query})
 

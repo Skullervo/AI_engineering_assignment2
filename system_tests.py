@@ -10,7 +10,7 @@ URL = os.environ["RAG_BASE_URL"]
 AUTH = {"Authorization": "Bearer " + os.environ["RAG_API_KEY"], "Content-Type": "application/json"}
 OUT = "system_tests.jsonl"                      # raw responses of the error tests
 
-# ---------- 1. Coverage: can every paper be found by its title? ----------
+# 1. Coverage: can every paper be found by its title?
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())           # file names lack some punctuation (e.g. ":")
 docs = pd.read_csv("documents.csv", skiprows=1).drop_duplicates(subset="Title")
 found, missed = 0, []
@@ -25,7 +25,7 @@ for title in docs["Title"]:
 print(f"COVERAGE: {found}/{found + len(missed)} found by title. Missing:")
 print("\n".join("  " + m for m in missed))
 
-# ---------- 2. Error handling: how does the API react to invalid requests? ----------
+# 2. Error handling: how does the API react to invalid requests?
 CASES = [                                                       # (name, method, route, headers, JSON body, raw data)
     ("no_api_key", "POST", "/v1/context", {"Content-Type": "application/json"}, {"query": "What is WOLF?"}, None),
     ("wrong_api_key", "POST", "/v1/context", {**AUTH, "Authorization": "Bearer wrong"}, {"query": "What is WOLF?"}, None),
@@ -50,7 +50,7 @@ for r in map(json.loads, open(OUT, encoding="utf-8")):
     if r["test"] == "error_handling":
         print(f"  {r['case']:<16} HTTP {r['status']} | {r['body'][:80]}")
 
-# ---------- 3. Latency: all logged successful requests ----------
+# 3. Latency: all logged successful requests
 raw = pd.read_json("raw/responses.jsonl", lines=True)
 raw = raw[raw.status == 200]
 lat = raw.groupby("route").latency_s

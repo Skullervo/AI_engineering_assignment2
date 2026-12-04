@@ -3,8 +3,10 @@ import json
 import pandas as pd
 from rag_client import chat
 
+# 1. Load the test set
 testset = pd.read_csv("testset.csv")
 
+# 2. Ask each question and save the answer
 with open("ragas_input.jsonl", "w", encoding="utf-8") as f:     # rewritten on every run
     for _, row in testset.iterrows():
         rec = chat(row["question"])                             # cached if already asked
@@ -27,7 +29,7 @@ with open("ragas_input.jsonl", "w", encoding="utf-8") as f:     # rewritten on e
         f.write(json.dumps(out, ensure_ascii=False) + "\n")
         print(f"{row['id']:<20} HTTP {rec['status']} | {rec['latency_s']} s | {out['response'][:70]}")
 
-# Readable summary without the long chunk texts
+# 3. Readable summary without the long chunk texts
 df = pd.read_json("ragas_input.jsonl", lines=True)
 df["sources"] = df["sources"].apply(lambda s: "; ".join(s))
 df[["id", "type", "user_input", "reference", "response",

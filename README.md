@@ -34,39 +34,46 @@ Download `papers.zip` separately (not committed) and run `unzip papers.zip`.
 `run_ragas.py` also saves every judge score immediately and skips scores that already exist, so an
 interrupted run can be resumed and a finished one is never repeated.
 
-## Workflow:
+## Workflow
 
 | Step | Task | Command | Output |
 |---|---|---|---|
 | 0 | Explore what both routes return | `python explore.py` | terminal |
 | 1 | Pick one random paper per category (fixed seed) and extract its text | `python collect_articles.py` | `texts/` |
-| 2 | Build the test set | – (see below) | `testset.csv` |
+| 2 | Build the test set | – (description below) | `testset.csv` |
 | 3 | Ask the test questions from the endpoint | `python collect_responses.py` | `ragas_input.jsonl`, `responses.csv` |
 | 4 | Score the outputs with Ragas and print the results table | `python run_ragas.py` | `ragas_scores_large.jsonl`, terminal |
 | 5 | System tests: coverage, error handling, latency | `python system_tests.py` | `system_tests.jsonl`, terminal |
 
 Rerunning step 4 or 5 only prints the results again; it does not call the endpoint or the judge.
 
-**Step 2 (test set).** 
-
+**Test set** 
+- The questions, references and evidence quotes were compiled with Claude from the extracted texts. 
 - 40 questions from 28 papers: 
-    - 14 detail, 14 numeric, 
-    - 3 multi-hop, 
-    - 3 false premise,
-    - 3 out-of-scope, 
-    - 2 informal, 
-    - 1 Finnish. 
-- The questions and references were drafted with Claude from the extracted texts. 
-- Each reference has an evidence quote from the paper. 
-- The quotes were checked automatically against the texts (which also gives the page in `source`) and spot-checked against the PDFs. 
+    - 14 detail 
+    - 14 numeric 
+    - 3 multi-hop 
+    - 3 false premise
+    - 3 out-of-scope 
+    - 2 informal 
+    - 1 Finnish 
 
-**Step 4 (Ragas metrics).** 
-- Faithfulness and Answer Relevancy (all 40 questions); 
-- Context Precision,
-- Context Recall and Factual Correctness (37 questions; 
-- the out-of-scope questions have no reference answer).
 
-The script also prints the share of questions where the expected paper was retrieved and the share of refusals.
+**Ragas metrics**
+- Ragas utilize metrics below:
+    - Faithfulness (40 questions): is every claim in the answer supported by the retrieved chunks?
+    - Answer Relevancy (40 questions): does the answer address the question?
+    - Context Precision (37 questions): are the relevant chunks ranked first?
+    - Context Recall (37 questions): do the chunks contain what the reference answer needs?
+    - Factual Correctness (37 questions): does the answer agree with the reference answer?
+- The 3 out-of-scope questions have no reference answer, so the last three metrics use 37 questions.
+- The `run_rages.py` also prints the share of questions where the expected paper was retrieved and the share of refusals.
+- Judge: GPT OSS 120B on Lehmus.
+- Embeddings: the Lehmus embedding model.
 
-Judge: GPT OSS 120B on Lehmus; 
-Embeddings: the Lehmus embedding model.
+## Raw data
+- Raw data can be found from raw/, and it includes
+    - `raw/responses.jsonl`: every endpoint response
+    - `system_tests.jsonl`: error-handling test responses
+    - `ragas_input.jsonl` / `responses.csv`: answers and retrieved chunks per test question
+    - `ragas_scores_large.jsonl`: Ragas score per question and metric

@@ -8,6 +8,7 @@ from ragas.embeddings.base import embedding_factory
 from ragas.metrics.collections import (
     Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall, FactualCorrectness)
 
+# 1. Judge, embeddings and metrics
 load_dotenv()
 client = AsyncOpenAI(base_url=os.environ["LEHMUS_BASE_URL"], api_key=os.environ["LEHMUS_API_KEY"], timeout=300)
 llm = llm_factory(os.environ["JUDGE_LARGE"], client=client, max_tokens=8192)       # judge: GPT OSS 120B
@@ -22,7 +23,7 @@ METRICS = {
 }
 OUT = "ragas_scores_large.jsonl"                                        # each score saved immediately
 
-# ---------- 1. Scoring ----------
+# 2. Scoring
 done = set()                                                            # skip already scored pairs
 if os.path.exists(OUT):
     done = {(r["id"], r["metric"]) for r in map(json.loads, open(OUT, encoding="utf-8")) if r["value"] is not None}
@@ -43,7 +44,7 @@ for row in map(json.loads, open("ragas_input.jsonl", encoding="utf-8")):
                                 "judge": "large", "value": value, "error": error}) + "\n")
         print(f"{row['id']:<20} {name:<20} {value if error is None else 'ERROR: ' + error}")
 
-# ---------- 2. Analysis (printed only) ----------
+# 3. Analysis (printed only)
 scores = pd.read_json(OUT, lines=True).dropna(subset=["value"])
 inp = pd.read_json("ragas_input.jsonl", lines=True)
 
@@ -57,6 +58,7 @@ inp["doc_hit"] = inp.apply(doc_hit, axis=1).astype(float)
 inp["refusal"] = inp["response"].str.lower().str.match(               # answer starts with a refusal
     r"i don.t know|sorry, i don.t have|the context (?:provided )?does not (?:provide|contain)")
 
+# 4. Results table per question type
 table = scores.pivot_table(index="type", columns="metric", values="value", aggfunc="mean")
 table.loc["ALL"] = scores.groupby("metric")["value"].mean()
 for col in ["doc_hit", "refusal"]:
@@ -69,3 +71,9 @@ print(table.round(2).to_string())
 
 fc = scores[scores.metric == "factual_correctness"]["value"]           # reliability check for FC
 print(f"\nFactualCorrectness = 0: {(fc == 0).sum()}/{len(fc)} answers")
+
+# ---------- 5. Save scores as a readable CSV (one row per question) ----------
+scores = pd.read_json(OUT, lines=True)
+wide = scores.pivot_table(index=["id", "type"], columns="metric", values="value").round(3).reset_index()
+wide.to_csv("ragas_scores.csv", index=False)
+print("Saved ragas_scores.csv")
